@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  diaas-leave-management:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: diaas_leave_management_app
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    environment:
+      - APP_NAME=Diaas Leave Management
+      - APP_ENV=production
+      - DB_PATH=/app/data/leave_management.db
+      - BACKUP_DIR=/app/backups
+      - SESSION_EXPIRY_HOURS=8
+      - MAX_LOGIN_ATTEMPTS=5
+      - LOCKOUT_DURATION_MINUTES=15
+    volumes:
+      # Persistent SQLite storage and backups
+      - diaas_data:/app/data
+      - diaas_backups:/app/backups
+      - diaas_logs:/app/logs
+      - diaas_exports:/app/exports
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  diaas_data:
+    driver: local
+  diaas_backups:
+    driver: local
+  diaas_logs:
+    driver: local
+  diaas_exports:
+    driver: local
